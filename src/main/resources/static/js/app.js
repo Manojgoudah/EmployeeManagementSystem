@@ -1,119 +1,14 @@
-const API = "/api/v1/employees";
-const form = document.getElementById("employeeForm");
-const table = document.getElementById("employeeTable");
-const messageBox = document.getElementById("message");
-
-function showMessage(message, type = "success") {
-    messageBox.textContent = message;
-    messageBox.className = `alert alert-${type}`;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-function hideMessage() {
-    messageBox.className = "alert d-none";
-}
-async function request(url, options = {}) {
-    const response = await fetch(url, {
-        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-        ...options
-    });
-    if (!response.ok) {
-        let detail = `Request failed (${response.status})`;
-        try {
-            const body = await response.json();
-            detail = Object.values(body).join(", ") || detail;
-        } catch (_) {}
-        throw new Error(detail);
-    }
-    if (response.status === 204) return null;
-    return response.json();
-}
-function renderEmployees(employees) {
-    document.getElementById("employeeCount").textContent = `${employees.length} employees`;
-    if (!employees.length) {
-        table.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No employees found</td></tr>';
-        return;
-    }
-    table.innerHTML = employees.map(e => `
-        <tr>
-            <td>${e.empNo}</td><td>${escapeHtml(e.empName)}</td><td>${e.doj}</td>
-            <td>${escapeHtml(e.gender)}</td><td>${Number(e.bsalary).toFixed(2)}</td>
-            <td class="text-nowrap">
-                <button class="btn btn-sm btn-warning me-1" onclick="editEmployee(${e.empNo})">Edit</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${e.empNo})">Delete</button>
-            </td>
-        </tr>`).join("");
-}
-function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-    })[c]);
-}
-async function loadEmployees() {
-    try { renderEmployees(await request(API)); }
-    catch (error) { showMessage(error.message, "danger"); }
-}
-function clearForm() {
-    form.reset();
-    document.getElementById("empNo").value = "";
-    document.getElementById("formHeading").textContent = "Add Employee";
-    document.getElementById("saveButton").textContent = "Save Employee";
-}
-form.addEventListener("submit", async event => {
-    event.preventDefault();
-    hideMessage();
-    const id = document.getElementById("empNo").value;
-    const employee = {
-        empName: document.getElementById("empName").value.trim(),
-        doj: document.getElementById("doj").value,
-        gender: document.getElementById("gender").value,
-        bsalary: Number(document.getElementById("bsalary").value)
-    };
-    try {
-        await request(id ? `${API}/${id}` : API, {
-            method: id ? "PUT" : "POST", body: JSON.stringify(employee)
-        });
-        showMessage(id ? "Employee updated successfully." : "Employee added successfully.");
-        clearForm();
-        await loadEmployees();
-    } catch (error) { showMessage(error.message, "danger"); }
-});
-async function editEmployee(id) {
-    try {
-        const e = await request(`${API}/${id}`);
-        document.getElementById("empNo").value = e.empNo;
-        document.getElementById("empName").value = e.empName;
-        document.getElementById("doj").value = e.doj;
-        document.getElementById("gender").value = e.gender;
-        document.getElementById("bsalary").value = e.bsalary;
-        document.getElementById("formHeading").textContent = `Edit Employee #${id}`;
-        document.getElementById("saveButton").textContent = "Update Employee";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (error) { showMessage(error.message, "danger"); }
-}
-async function deleteEmployee(id) {
-    if (!confirm(`Delete employee #${id}?`)) return;
-    try {
-        await request(`${API}/${id}`, { method: "DELETE" });
-        showMessage("Employee deleted successfully.");
-        await loadEmployees();
-    } catch (error) { showMessage(error.message, "danger"); }
-}
-document.getElementById("cancelEdit").addEventListener("click", clearForm);
-document.getElementById("showAll").addEventListener("click", loadEmployees);
-document.getElementById("prefixSearch").addEventListener("click", async () => {
-    const letter = document.getElementById("prefix").value.trim();
-    if (!letter) return showMessage("Enter a starting letter.", "warning");
-    try { renderEmployees(await request(`${API}/reports/prefix?${new URLSearchParams({ letter })}`)); }
-    catch (error) { showMessage(error.message, "danger"); }
-});
-document.getElementById("experienceSearch").addEventListener("click", async () => {
-    const years = document.getElementById("years").value;
-    try { renderEmployees(await request(`${API}/reports/experience?${new URLSearchParams({ years })}`)); }
-    catch (error) { showMessage(error.message, "danger"); }
-});
-document.getElementById("salarySearch").addEventListener("click", async () => {
-    const minSalary = document.getElementById("minSalary").value;
-    try { renderEmployees(await request(`${API}/reports/salary?${new URLSearchParams({ minSalary })}`)); }
-    catch (error) { showMessage(error.message, "danger"); }
-});
-loadEmployees();
+const API="/api/v1/employees";const form=document.getElementById("employeeForm");const tbody=document.getElementById("tbody");const msg=document.getElementById("message");
+function message(text,type="info"){msg.textContent=text;msg.className="alert alert-"+type;msg.scrollIntoView({behavior:"smooth",block:"nearest"});}function hideMessage(){msg.className="alert d-none";}
+async function request(url,options={}){const res=await fetch(url,options);if(res.status===204)return null;const data=await res.json().catch(()=>null);if(!res.ok)throw new Error(data?.error||Object.values(data||{}).join(" ")||"Request failed");return data;}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(rows){tbody.innerHTML="";const empty=document.getElementById("emptyState");empty.classList.toggle("d-none",rows.length>0);rows.forEach(e=>{const tr=document.createElement("tr");tr.innerHTML=`<td><span class="text-secondary">#${e.empno}</span></td><td>${escapeHtml(e.empName)}</td><td>${escapeHtml(e.doj)}</td><td>${escapeHtml(e.gender)}</td><td>₹${Number(e.bsalary).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="text-end"><button class="btn btn-sm btn-outline-primary me-1" onclick="editEmployee(${e.empno})"><i class="bi bi-pencil me-1"></i>Edit</button><button class="btn btn-sm btn-outline-danger" onclick="deleteEmployee(${e.empno})"><i class="bi bi-trash me-1"></i>Delete</button></td>`;tbody.appendChild(tr);});document.getElementById("totalCount").textContent=rows.length;const avg=rows.length?rows.reduce((sum,e)=>sum+Number(e.bsalary||0),0)/rows.length:0;document.getElementById("avgSalary").textContent=rows.length?"₹"+avg.toLocaleString("en-IN",{maximumFractionDigits:0}):"₹0";}
+async function loadAll(){hideMessage();try{render(await request(API));}catch(e){message(e.message,"danger");render([]);}}
+async function editEmployee(id){try{const e=await request(`${API}/${id}`);document.getElementById("empno").value=e.empno;document.getElementById("empName").value=e.empName;document.getElementById("doj").value=e.doj;document.getElementById("gender").value=e.gender;document.getElementById("bsalary").value=e.bsalary;document.getElementById("saveBtn").innerHTML='<i class="bi bi-pencil-square me-2"></i>Update employee';document.querySelector(".form-panel").scrollIntoView({behavior:"smooth"});}catch(e){message(e.message,"danger");}}
+async function deleteEmployee(id){if(!confirm("Delete this employee record?"))return;try{await request(`${API}/${id}`,{method:"DELETE"});message("Employee deleted successfully","success");await loadAll();}catch(e){message(e.message,"danger");}}
+form.addEventListener("submit",async ev=>{ev.preventDefault();hideMessage();const id=document.getElementById("empno").value;const dto={empName:document.getElementById("empName").value.trim(),doj:document.getElementById("doj").value,gender:document.getElementById("gender").value,bsalary:Number(document.getElementById("bsalary").value)};try{await request(id?`${API}/${id}`:API,{method:id?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(dto)});message(id?"Employee updated successfully":"Employee added successfully","success");form.reset();document.getElementById("empno").value="";document.getElementById("saveBtn").innerHTML='<i class="bi bi-check2-circle me-2"></i>Save employee';await loadAll();}catch(e){message(e.message,"danger");}});
+function resetForm(){form.reset();document.getElementById("empno").value="";document.getElementById("saveBtn").innerHTML='<i class="bi bi-check2-circle me-2"></i>Save employee';hideMessage();}
+document.getElementById("resetBtn").addEventListener("click",resetForm);document.getElementById("allBtn").addEventListener("click",loadAll);document.getElementById("allBtnBottom").addEventListener("click",loadAll);
+document.getElementById("prefixBtn").addEventListener("click",async()=>{const letter=document.getElementById("prefix").value.trim();if(!letter)return message("Enter a starting letter","warning");try{render(await request(`${API}/reports/prefix?${new URLSearchParams({letter})}`));message(`Results for names starting with “${letter}”`,"info");}catch(e){message(e.message,"danger");}});
+document.getElementById("experienceBtn").addEventListener("click",async()=>{const years=document.getElementById("years").value;if(years==="")return message("Enter years of experience","warning");try{render(await request(`${API}/reports/experience?${new URLSearchParams({years})}`));message(`Filtered by ${years} years of experience`,"info");}catch(e){message(e.message,"danger");}});
+document.getElementById("salaryBtn").addEventListener("click",async()=>{const minSalary=document.getElementById("minSalary").value;if(minSalary==="")return message("Enter minimum salary","warning");try{render(await request(`${API}/reports/salary?${new URLSearchParams({minSalary})}`));message("Salary report loaded","info");}catch(e){message(e.message,"danger");}});loadAll();

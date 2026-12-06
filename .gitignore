@@ -1,0 +1,32 @@
+# Maven / Java
+/target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Local persistent database and runtime files
+/data/
+*.mv.db
+*.trace.db
+*.lock.db
+*.log
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS files
+.idea/
+.classpath
+.project
+.settings/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak

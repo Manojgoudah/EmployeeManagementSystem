@@ -1,17 +1,8 @@
 package com.example.employee.service;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import com.example.employee.entity.Employee;
-
+import com.example.employee.dto.EmployeeDTO;
+import java.math.BigDecimal; import java.util.List;
 public interface EmployeeService {
-    Employee createEmployee(Employee employee);
-    List<Employee> getAllEmployees();
-    Employee getEmployeeById(Integer empNo);
-    Employee updateEmployee(Integer empNo, Employee employee);
-    void deleteEmployee(Integer empNo);
-    List<Employee> findByNamePrefix(String letter);
-    List<Employee> findWithMinimumExperience(int years);
-    List<Employee> findByMinimumSalary(BigDecimal minSalary);
+ EmployeeDTO create(EmployeeDTO dto); List<EmployeeDTO> getAll(); EmployeeDTO getById(Long id);
+ EmployeeDTO update(Long id,EmployeeDTO dto); void delete(Long id);
+ List<EmployeeDTO> byPrefix(String letter); List<EmployeeDTO> byExperience(int years); List<EmployeeDTO> bySalary(BigDecimal minSalary);
 }
