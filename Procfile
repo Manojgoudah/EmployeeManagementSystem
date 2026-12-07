@@ -1,1 +1,1 @@
-web: java -jar target/employee-management-system.jar
+web: java -jar app.jar
