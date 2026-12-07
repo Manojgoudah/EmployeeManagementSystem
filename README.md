@@ -144,3 +144,36 @@ The test profile uses an isolated in-memory H2 database; the local runtime profi
         ├── java/com/example/employee/
         └── resources/application-test.properties
 ```
+
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------
+
+Screenshot
+-----------------------------------------------------------------------------------------------------------------
+Dashboard
+
+<img width="1345" height="573" alt="Screenshot 2026-12-07 110611" src="https://github.com/user-attachments/assets/fd9fe168-3a75-4ba8-b4f0-ed7fa5093aad" />
+
+
+Edit page
+
+<img width="1355" height="578" alt="Screenshot 2026-12-07 110813" src="https://github.com/user-attachments/assets/ca9c0379-c56c-4468-8f80-1e1f68e51003" />
+
+
+Delete file
+
+<img width="1344" height="634" alt="Screenshot 2026-12-07 110920" src="https://github.com/user-attachments/assets/eb760282-b7de-45ab-9966-fef3a089c2f9" />
+
+
+
+Search by salary
+
+<img width="1257" height="594" alt="Screenshot 2026-12-07 111358" src="https://github.com/user-attachments/assets/fb2c8577-faa5-48a6-8fd0-9d6a4d092d78" />
+
+Show all employees
+
+<img width="1257" height="594" alt="Screenshot 2026-12-07 111358" src="https://github.com/user-attachments/assets/6cf70002-4cee-4fbd-afc9-091192881ae2" />
