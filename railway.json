@@ -1,6 +1,6 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
-  "build": {"builder": "NIXPACKS", "buildCommand": "mvn -B clean package -DskipTests"},
+  "build": {"builder": "RAILPACK", "buildCommand": "mvn -B clean package -DskipTests"},
   "deploy": {
     "startCommand": "java -jar target/employee-management-system.jar",
     "healthcheckPath": "/",
